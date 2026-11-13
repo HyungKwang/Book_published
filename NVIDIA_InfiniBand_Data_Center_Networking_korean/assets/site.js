@@ -1,0 +1,195 @@
+(() => {
+  'use strict';
+  const catalog = window.BOOK_DATA;
+  const byId = id => document.getElementById(id);
+  const destinations = new Map();
+  const content = byId('main');
+  const directory = byId('navigation');
+  const finder = byId('search-dialog');
+  const query = byId('search-input');
+  const results = byId('search-results');
+  let highlighted = 0;
+
+  function element(tag, attributes = {}, ...children) {
+    const item = document.createElement(tag);
+    Object.entries(attributes).forEach(([key, value]) => item.setAttribute(key, value));
+    item.append(...children.filter(child => child !== null && child !== undefined));
+    return item;
+  }
+  function routeLink(id, title, className = '') {
+    return element('a', { href: '#' + id, class: className, 'data-route': id }, title);
+  }
+  function chapterId(part, index) {
+    return 'p' + part.number + '-ch' + String(index + 1).padStart(2, '0');
+  }
+  function toggleDirectory(open) {
+    byId('side').dataset.open = String(open);
+    byId('menu-btn').setAttribute('aria-expanded', String(open));
+    byId('menu-btn').setAttribute('aria-label', open ? '목차 닫기' : '목차 열기');
+    byId('nav-shade').hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) byId('side').querySelector('a').focus();
+  }
+
+  for (const part of catalog.parts) {
+    const group = element('section', { class: 'ib-part-group' });
+    destinations.set(part.id, { kind: 'part', part, title: part.number + '부 · ' + part.title });
+    group.append(routeLink(part.id, part.number + '부 · ' + part.title, 'ib-part-link'));
+    part.chapters.forEach((chapter, index) => {
+      const id = chapterId(part, index);
+      const fold = element('details', { class: 'ib-chapter', id: 'fold-' + id });
+      const title = (index + 1) + '장 · ' + chapter.title;
+      destinations.set(id, { kind: 'chapter', part, chapter, title, chapterId: id, chapterNumber: index + 1 });
+      fold.append(element('summary', {}, routeLink(id, title)));
+      const list = element('ol');
+      chapter.sections.forEach(([heading, page], sectionIndex) => {
+        const sectionId = id + '-s' + String(sectionIndex + 1).padStart(2, '0');
+        destinations.set(sectionId, { kind: 'section', part, chapter, title: heading, page, chapterId: id, chapterNumber: index + 1 });
+        list.append(element('li', {}, routeLink(sectionId, (sectionIndex + 1) + '. ' + heading + ' · ' + page + '쪽', 'ib-section-link')));
+      });
+      fold.append(list);
+      group.append(fold);
+    });
+    directory.append(group);
+  }
+
+  function introduction() {
+    const article = element('article', { class: 'ib-content' });
+    const description = element('div', {},
+      element('small', {}, catalog.author + ' 지음'),
+      element('h1', {}, catalog.title),
+      element('p', {}, catalog.subtitle),
+      element('a', { href: '#contents', id: 'contents-link', class: 'ib-jump' }, '전체 목차 보기 ↓'));
+    const cover = element('a', { href: '#part-1', 'aria-label': '1부 표지 보기' },
+      element('img', { src: catalog.parts[0].image, alt: '1부 · ' + catalog.parts[0].title, width: 1919, height: 1312, fetchpriority: 'high' }));
+    article.append(element('section', { class: 'ib-intro' }, description, cover), element('h2', { id: 'contents' }, '전체 목차'));
+    for (const part of catalog.parts) {
+      const cards = element('div', { class: 'ib-chapter-grid' });
+      part.chapters.forEach((chapter, index) => {
+        const card = routeLink(chapterId(part, index), '', 'ib-chapter-card');
+        card.append(element('small', {}, (index + 1) + '장'), element('strong', {}, chapter.title), element('small', {}, chapter.sections[0][1] + '쪽부터'));
+        cards.append(card);
+      });
+      const heading = element('h3', {}, element('span', {}, 'PART ' + part.number), element('a', { href: '#' + part.id }, part.title));
+      article.append(element('section', { class: 'ib-catalog' }, heading, cards));
+    }
+    article.append(element('footer', { class: 'ib-footer' }, '© ' + catalog.author + ' · ' + catalog.title));
+    return article;
+  }
+
+  function showCover(part) {
+    const image = element('img', { class: 'ib-part-image', src: part.image, alt: part.number + '부 · ' + part.title, width: 1919, height: 1312, tabindex: 0, role: 'button', 'aria-label': part.number + '부 표지 확대' });
+    function enlarge() {
+      byId('zoom-image').src = image.src;
+      byId('zoom-image').alt = image.alt;
+      byId('image-dialog').showModal();
+    }
+    image.onclick = enlarge;
+    image.onkeydown = event => {
+      if (['Enter', ' '].includes(event.key)) { event.preventDefault(); enlarge(); }
+    };
+    return element('article', { class: 'ib-content' }, image);
+  }
+
+  function displayRoute() {
+    let key;
+    try { key = decodeURIComponent(window.location.hash.substring(1)); } catch { key = ''; }
+    const destination = destinations.get(key);
+    content.className = '';
+    if (!destination) {
+      content.replaceChildren(introduction());
+      byId('breadcrumb').textContent = '책 소개 · 전체 목차';
+      document.title = catalog.title;
+    } else {
+      byId('breadcrumb').textContent = destination.title;
+      document.title = destination.title + ' | ' + catalog.title;
+      if (destination.kind === 'part') {
+        content.replaceChildren(showCover(destination.part));
+      } else {
+        content.className = 'ib-pending';
+        content.replaceChildren(element('p', {}, '작업중'));
+        if (destination.kind === 'section') byId('fold-' + destination.chapterId).open = true;
+      }
+    }
+    directory.querySelectorAll('[data-route]').forEach(link => {
+      if (link.dataset.route === key) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    toggleDirectory(false);
+    if (key === 'contents') byId('contents').scrollIntoView();
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }
+
+  function applyTheme(value) {
+    document.documentElement.dataset.theme = value;
+    const dark = value === 'dark';
+    const button = byId('theme-btn');
+    button.setAttribute('aria-label', dark ? '밝은 테마로 전환' : '어두운 테마로 전환');
+    button.replaceChildren(element('i', { 'data-lucide': dark ? 'sun' : 'moon' }));
+    window.lucide.createIcons();
+  }
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('ib-book-theme') || 'light'; } catch { /* Storage can be disabled by the browser. */ }
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  byId('theme-btn').onclick = () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('ib-book-theme', next); } catch { /* Theme still applies for this visit. */ }
+  };
+
+  function populateSearch() {
+    const words = query.value.toLocaleLowerCase().match(/\S+/g) || [];
+    results.replaceChildren();
+    if (!words.length) { results.append(element('p', {}, '검색어를 입력해 주세요.')); return; }
+    const matches = Array.from(destinations).filter(([, entry]) => {
+      const text = (entry.part.title + ' ' + entry.title).toLocaleLowerCase();
+      return words.every(word => text.includes(word));
+    }).slice(0, 60);
+    highlighted = Math.min(Math.max(highlighted, 0), Math.max(matches.length - 1, 0));
+    matches.forEach(([id, entry], index) => {
+      const link = element('a', { href: '#' + id, class: 'ib-search-result', 'aria-selected': String(index === highlighted) },
+        element('small', {}, entry.part.number + '부' + (entry.chapterNumber ? ' · ' + entry.chapterNumber + '장' : '') + (entry.page ? ' · ' + entry.page + '쪽' : '')),
+        element('strong', {}, entry.title));
+      link.onclick = () => finder.close();
+      results.append(link);
+    });
+    if (!matches.length) results.append(element('p', {}, '일치하는 목차가 없습니다.'));
+  }
+  function beginSearch() {
+    toggleDirectory(false);
+    if (!finder.open) finder.showModal();
+    query.value = '';
+    highlighted = 0;
+    populateSearch();
+    query.focus();
+  }
+  document.querySelectorAll('[data-search]').forEach(button => { button.onclick = beginSearch; });
+  document.querySelector('[data-close-search]').onclick = () => finder.close();
+  query.oninput = () => { highlighted = 0; populateSearch(); };
+  query.onkeydown = event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      results.querySelector('[aria-selected="true"]')?.click();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      highlighted += event.key === 'ArrowDown' ? 1 : -1;
+      populateSearch();
+      results.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+    }
+  };
+  byId('menu-btn').onclick = () => toggleDirectory(byId('side').dataset.open !== 'true');
+  byId('nav-shade').onclick = () => toggleDirectory(false);
+  byId('side').onclick = event => { if (event.target.closest('a')) toggleDirectory(false); };
+  byId('zoom-close').onclick = () => byId('image-dialog').close();
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') toggleDirectory(false);
+    const typing = event.target.closest('input, textarea, [contenteditable="true"]');
+    if (!typing && (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'))) {
+      event.preventDefault();
+      beginSearch();
+    }
+  });
+  window.addEventListener('hashchange', displayRoute);
+  window.matchMedia('(max-width: 780px)').addEventListener('change', () => toggleDirectory(false));
+  displayRoute();
+})();
