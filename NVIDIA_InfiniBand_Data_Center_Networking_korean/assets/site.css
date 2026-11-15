@@ -54,7 +54,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 :root[data-theme="dark"] .ib-bookname { color: #f1f5f7; }
 .ib-directory-label { margin: 25px 8px 10px; color: var(--ib-quiet); font-size: 10px; letter-spacing: .16em; }
 .ib-part-group { margin-bottom: 22px; }
-.ib-part-link { display: flex; gap: 8px; align-items: baseline; padding: 9px; border-radius: 8px; color: var(--ib-number); font-size: 16px; font-weight: 400; line-height: 1.45; text-decoration: none; }
+.ib-part-link { display: flex; gap: 8px; align-items: baseline; padding: 9px; border-radius: 8px; color: var(--ib-number); font-size: 16px; font-weight: 700; line-height: 1.45; text-decoration: none; }
 .ib-chapter { margin-top: 3px; }
 .ib-chapter summary { display: flex; align-items: flex-start; gap: 5px; list-style: none; border-radius: 8px; padding: 6px 7px; }
 .ib-chapter summary::-webkit-details-marker { display: none; }
@@ -67,7 +67,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .ib-toc-text { min-width: 0; }
 #navigation a[aria-current="page"] { font-weight: 650; }
 .ib-directory [aria-current="page"], .ib-part-link:hover, .ib-chapter summary:hover, .ib-section-link:hover { background: var(--ib-tint); color: var(--ib-accent); }
-.ib-directory .ib-part-link { color: var(--ib-number); }
+#navigation a.ib-part-link { color: var(--ib-number); font-weight: 700; }
 .ib-repository { display: block; margin: 26px 7px 0; padding-top: 17px; border-top: 1px solid var(--ib-edge); font-size: 12px; color: var(--ib-quiet); }
 #main { min-width: 0; min-height: calc(100dvh - var(--ib-header) - 48px); padding: 44px clamp(22px, 4vw, 68px) 80px; outline: none; }
 .ib-content { max-width: 1080px; margin: auto; }
