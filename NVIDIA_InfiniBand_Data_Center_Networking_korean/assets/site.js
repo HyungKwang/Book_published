@@ -44,7 +44,7 @@
       const list = element('ol');
       chapter.sections.forEach(([heading, page], sectionIndex) => {
         const sectionId = id + '-s' + String(sectionIndex + 1).padStart(2, '0');
-        destinations.set(sectionId, { kind: 'section', part, chapter, title: heading, page, chapterId: id, chapterNumber: index + 1 });
+        destinations.set(sectionId, { kind: 'section', part, chapter, title: heading, page, chapterId: id, chapterNumber: index + 1, sectionNumber: sectionIndex + 1 });
         list.append(element('li', {}, routeLink(sectionId, (sectionIndex + 1) + '. ' + heading + ' · ' + page + '쪽', 'ib-section-link')));
       });
       fold.append(list);
@@ -105,10 +105,17 @@
     if (!destination) {
       content.replaceChildren(introduction());
       byId('breadcrumb').textContent = '책 소개 · 전체 목차';
+      byId('breadcrumb').title = '책 소개 · 전체 목차';
       document.title = catalog.title;
     } else {
-      byId('breadcrumb').textContent = destination.title;
-      document.title = destination.title + ' | ' + catalog.title;
+      const selectedTitle = destination.kind === 'section'
+        ? destination.part.number + '부 / ' + destination.sectionNumber + '장 ' + destination.title
+        : destination.kind === 'chapter'
+          ? destination.part.number + '부 / ' + destination.chapterNumber + '장 ' + destination.chapter.title
+          : destination.title;
+      byId('breadcrumb').textContent = selectedTitle;
+      byId('breadcrumb').title = selectedTitle;
+      document.title = selectedTitle + ' | ' + catalog.title;
       if (destination.kind === 'part') {
         content.replaceChildren(showCover(destination.part));
       } else {
