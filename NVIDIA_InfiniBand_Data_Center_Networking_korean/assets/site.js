@@ -19,6 +19,11 @@
   function routeLink(id, title, className = '') {
     return element('a', { href: '#' + id, class: className, 'data-route': id }, title);
   }
+  function numberedLink(id, number, title, className = '') {
+    const link = routeLink(id, '', className);
+    link.append(element('span', { class: 'ib-toc-number' }, number), ' ', element('span', { class: 'ib-toc-text' }, title));
+    return link;
+  }
   function chapterId(part, index) {
     return 'p' + part.number + '-ch' + String(index + 1).padStart(2, '0');
   }
@@ -34,18 +39,18 @@
   for (const part of catalog.parts) {
     const group = element('section', { class: 'ib-part-group' });
     destinations.set(part.id, { kind: 'part', part, title: part.number + '부 · ' + part.title });
-    group.append(routeLink(part.id, part.number + '부 · ' + part.title, 'ib-part-link'));
+    group.append(numberedLink(part.id, part.number + '부', part.title, 'ib-part-link'));
     part.chapters.forEach((chapter, index) => {
       const id = chapterId(part, index);
       const fold = element('details', { class: 'ib-chapter', id: 'fold-' + id });
       const title = (index + 1) + '장 · ' + chapter.title;
       destinations.set(id, { kind: 'chapter', part, chapter, title, chapterId: id, chapterNumber: index + 1 });
-      fold.append(element('summary', {}, routeLink(id, title)));
+      fold.append(element('summary', {}, numberedLink(id, (index + 1) + '장', chapter.title)));
       const list = element('ol');
       chapter.sections.forEach(([heading, page], sectionIndex) => {
         const sectionId = id + '-s' + String(sectionIndex + 1).padStart(2, '0');
         destinations.set(sectionId, { kind: 'section', part, chapter, title: heading, page, chapterId: id, chapterNumber: index + 1, sectionNumber: sectionIndex + 1 });
-        list.append(element('li', {}, routeLink(sectionId, (sectionIndex + 1) + '. ' + heading + ' · ' + page + '쪽', 'ib-section-link')));
+        list.append(element('li', {}, numberedLink(sectionId, String(sectionIndex + 1).padStart(2, '0'), heading + ' · ' + page + '쪽', 'ib-section-link')));
       });
       fold.append(list);
       group.append(fold);
