@@ -63,6 +63,7 @@
     const jacket = element('img', { src: 'assets/book-cover-spread.webp', alt: '엔비디아 인피니밴드 데이터 센터 네트워킹의 뒷표지 · 책등 · 앞표지', width: 4794, height: 3034, fetchpriority: 'high', decoding: 'async' });
     const cover = element('button', { type: 'button', class: 'ib-cover-open', 'aria-label': '책 표지 펼침면 고해상도로 확대' }, jacket);
     cover.onclick = () => {
+      byId('image-dialog').dataset.kind = 'jacket';
       byId('zoom-image').src = jacket.src;
       byId('zoom-image').alt = jacket.alt;
       byId('image-dialog').showModal();
@@ -91,6 +92,7 @@
   function showCover(part) {
     const image = element('img', { class: 'ib-part-image', src: part.image, alt: part.number + '부 · ' + part.title, width: 1919, height: 1312, tabindex: 0, role: 'button', 'aria-label': part.number + '부 표지 확대' });
     function enlarge() {
+      byId('image-dialog').dataset.kind = 'part';
       byId('zoom-image').src = image.src;
       byId('zoom-image').alt = image.alt;
       byId('image-dialog').showModal();
@@ -100,6 +102,20 @@
       if (['Enter', ' '].includes(event.key)) { event.preventDefault(); enlarge(); }
     };
     return element('article', { class: 'ib-content' }, image);
+  }
+
+  function showChapterIntroduction(entry) {
+    const opening = window.CHAPTER_INTRODUCTIONS[entry.chapterId];
+    const label = entry.part.number + '부 ' + entry.chapterNumber + '장 ' + entry.chapter.title + ' — 장 소개 원본 펼침면';
+    const image = element('img', { class: 'ib-chapter-image', src: opening.image, alt: label, width: opening.width, height: opening.height, fetchpriority: 'high' });
+    const button = element('button', { class: 'ib-chapter-page', type: 'button', 'aria-label': label + ' 확대' }, image);
+    button.onclick = () => {
+      byId('image-dialog').dataset.kind = 'chapter';
+      byId('zoom-image').src = image.src;
+      byId('zoom-image').alt = label;
+      byId('image-dialog').showModal();
+    };
+    return element('article', { class: 'ib-chapter-opening', 'aria-label': label }, button);
   }
 
   function displayRoute() {
@@ -123,6 +139,9 @@
       document.title = selectedTitle + ' | ' + catalog.title;
       if (destination.kind === 'part') {
         content.replaceChildren(showCover(destination.part));
+      } else if (destination.kind === 'chapter') {
+        content.className = 'ib-chapter-preview';
+        content.replaceChildren(showChapterIntroduction(destination));
       } else {
         content.className = 'ib-pending';
         content.replaceChildren(element('p', {}, '작업중'));

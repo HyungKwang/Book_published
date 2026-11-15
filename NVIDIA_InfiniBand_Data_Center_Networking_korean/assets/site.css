@@ -90,6 +90,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .ib-chapter-card strong { font-size: 14px; }
 .ib-footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--ib-edge); color: var(--ib-quiet); font-size: 11px; }
 .ib-part-image { display: block; width: 100%; height: auto; cursor: zoom-in; border-radius: 8px; }
+#main.ib-chapter-preview { padding: 24px; background: #e2f4d9; }
+.ib-chapter-opening { max-width: 1600px; margin: 0 auto; }
+.ib-chapter-page { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.ib-chapter-image { display: block; width: 100%; height: auto; }
+#image-dialog[data-kind="chapter"] { background: #e2f4d9; }
+#image-dialog[data-kind="chapter"] #zoom-image { min-width: 1600px; }
 #main.ib-pending { display: grid; place-items: center; }
 .ib-pending p { font-size: 23px; color: var(--ib-quiet); }
 .ib-backdrop { position: fixed; z-index: 20; inset: var(--ib-header) 0 0; border: 0; background: #00131ab3; }
