@@ -55,14 +55,20 @@
 
   function introduction() {
     const article = element('article', { class: 'ib-content' });
+    const jacket = element('img', { src: 'assets/book-cover-spread.webp', alt: '엔비디아 인피니밴드 데이터 센터 네트워킹의 뒷표지 · 책등 · 앞표지', width: 4794, height: 3034, fetchpriority: 'high', decoding: 'async' });
+    const cover = element('button', { type: 'button', class: 'ib-cover-open', 'aria-label': '책 표지 펼침면 고해상도로 확대' }, jacket);
+    cover.onclick = () => {
+      byId('zoom-image').src = jacket.src;
+      byId('zoom-image').alt = jacket.alt;
+      byId('image-dialog').showModal();
+    };
     const description = element('div', {},
       element('small', {}, catalog.author + ' 지음'),
       element('h1', {}, catalog.title),
       element('p', {}, catalog.subtitle),
+      cover,
       element('a', { href: '#contents', id: 'contents-link', class: 'ib-jump' }, '전체 목차 보기 ↓'));
-    const cover = element('a', { href: '#part-1', 'aria-label': '1부 표지 보기' },
-      element('img', { src: catalog.parts[0].image, alt: '1부 · ' + catalog.parts[0].title, width: 1919, height: 1312, fetchpriority: 'high' }));
-    article.append(element('section', { class: 'ib-intro' }, description, cover), element('h2', { id: 'contents' }, '전체 목차'));
+    article.append(element('section', { class: 'ib-intro' }, description), element('h2', { id: 'contents' }, '전체 목차'));
     for (const part of catalog.parts) {
       const cards = element('div', { class: 'ib-chapter-grid' });
       part.chapters.forEach((chapter, index) => {
