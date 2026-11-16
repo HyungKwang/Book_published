@@ -50,7 +50,10 @@
       chapter.sections.forEach(([heading, page], sectionIndex) => {
         const sectionId = id + '-s' + String(sectionIndex + 1).padStart(2, '0');
         destinations.set(sectionId, { kind: 'section', part, chapter, title: heading, page, chapterId: id, chapterNumber: index + 1, sectionNumber: sectionIndex + 1 });
-        list.append(element('li', {}, numberedLink(sectionId, String(sectionIndex + 1).padStart(2, '0'), heading + ' · ' + page + '쪽', 'ib-section-link')));
+        const label = element('span', { class: 'ib-section-link', 'aria-disabled': 'true' },
+          element('span', { class: 'ib-toc-number' }, String(sectionIndex + 1).padStart(2, '0')),
+          ' ', element('span', { class: 'ib-toc-text' }, heading + ' · ' + page + '쪽'));
+        list.append(element('li', {}, label));
       });
       fold.append(list);
       group.append(fold);
@@ -179,6 +182,7 @@
     results.replaceChildren();
     if (!words.length) { results.append(element('p', {}, '검색어를 입력해 주세요.')); return; }
     const matches = Array.from(destinations).filter(([, entry]) => {
+      if (entry.kind === 'section') return false;
       const text = (entry.part.title + ' ' + entry.title).toLocaleLowerCase();
       return words.every(word => text.includes(word));
     }).slice(0, 60);
