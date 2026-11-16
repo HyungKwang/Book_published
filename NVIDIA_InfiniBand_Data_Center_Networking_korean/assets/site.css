@@ -94,6 +94,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .ib-chapter-opening { max-width: 1600px; margin: 0 auto; }
 .ib-chapter-page { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .ib-chapter-image { display: block; width: 100%; height: auto; }
+.ib-chapter-body-page { margin-top: 24px; }
+.ib-chapter-body-image { display: block; width: 100%; height: auto; }
 #image-dialog[data-kind="chapter"] { background: #e2f4d9; }
 #image-dialog[data-kind="chapter"] #zoom-image { min-width: 1600px; }
 #main.ib-pending { display: grid; place-items: center; }

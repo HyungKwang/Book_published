@@ -130,7 +130,20 @@
       byId('zoom-image').alt = label;
       byId('image-dialog').showModal();
     };
-    return element('article', { class: 'ib-chapter-opening', 'aria-label': label }, button);
+    const article = element('article', { class: 'ib-chapter-opening', 'aria-label': entry.part.number + '부 ' + entry.chapterNumber + '장 ' + entry.chapter.title + ' 원본 페이지' }, button);
+    for (const page of window.CHAPTER_PAGES[entry.chapterId] || []) {
+      const pageLabel = entry.part.number + '부 ' + entry.chapterNumber + '장 ' + entry.chapter.title + ' — ' + page.printed_pages.join('–') + '쪽';
+      const bodyImage = element('img', { class: 'ib-chapter-body-image', src: page.image, alt: pageLabel, width: page.width, height: page.height, loading: 'lazy', decoding: 'async' });
+      const pageButton = element('button', { class: 'ib-chapter-page ib-chapter-body-page', type: 'button', 'aria-label': pageLabel + ' 원본 확대' }, bodyImage);
+      pageButton.onclick = () => {
+        byId('image-dialog').dataset.kind = 'chapter';
+        byId('zoom-image').src = bodyImage.src;
+        byId('zoom-image').alt = pageLabel;
+        byId('image-dialog').showModal();
+      };
+      article.append(pageButton);
+    }
+    return article;
   }
 
   function displayRoute() {
