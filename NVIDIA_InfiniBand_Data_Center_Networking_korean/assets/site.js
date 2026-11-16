@@ -9,6 +9,10 @@
   const query = byId('search-input');
   const results = byId('search-results');
   let highlighted = 0;
+  const contextBar = document.querySelector('.ib-context');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--ib-context-height', contextBar.getBoundingClientRect().height + 'px');
+  }).observe(contextBar);
 
   function element(tag, attributes = {}, ...children) {
     const item = document.createElement(tag);
