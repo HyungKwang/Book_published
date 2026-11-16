@@ -97,17 +97,26 @@
 
   function showCover(part) {
     const image = element('img', { class: 'ib-part-image', src: part.image, alt: part.number + '부 · ' + part.title, width: 1919, height: 1312, tabindex: 0, role: 'button', 'aria-label': part.number + '부 표지 확대' });
-    function enlarge() {
-      byId('image-dialog').dataset.kind = 'part';
-      byId('zoom-image').src = image.src;
-      byId('zoom-image').alt = image.alt;
+    function enlarge(target = image) {
+      byId('image-dialog').dataset.kind = target === image ? 'part' : 'chapter';
+      byId('zoom-image').src = target.src;
+      byId('zoom-image').alt = target.alt;
       byId('image-dialog').showModal();
     }
-    image.onclick = enlarge;
+    image.onclick = () => enlarge();
     image.onkeydown = event => {
       if (['Enter', ' '].includes(event.key)) { event.preventDefault(); enlarge(); }
     };
-    return element('article', { class: 'ib-content' }, image);
+    const article = element('article', { class: 'ib-content' }, image);
+    if (part.number === 3) {
+      const continuation = element('img', { class: 'ib-part-introduction', src: 'assets/part-3-introduction.webp', alt: '3부 소개 이어보기 — 블랙웰, Scale-Up·Scale-Out 및 토큰 비용 그래프. PDF 263페이지 원본.', width: 4441, height: 3036, tabindex: 0, role: 'button', 'aria-label': '3부 소개 이어지는 펼침면 확대' });
+      continuation.onclick = () => enlarge(continuation);
+      continuation.onkeydown = event => {
+        if (['Enter', ' '].includes(event.key)) { event.preventDefault(); enlarge(continuation); }
+      };
+      article.append(continuation);
+    }
+    return article;
   }
 
   function showChapterIntroduction(entry) {
