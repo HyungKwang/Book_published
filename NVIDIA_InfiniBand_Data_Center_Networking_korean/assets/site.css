@@ -64,7 +64,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .ib-chapter ol { margin: 0 0 8px 13px; padding: 0 0 0 12px; list-style: none; border-left: 2px solid var(--ib-edge); }
 .ib-section-link { display: flex; gap: 8px; align-items: baseline; margin: 3px 0; padding: 7px; color: var(--ib-quiet); font-size: 14px; line-height: 1.45; font-weight: 400; border-radius: 7px; text-decoration: none; }
 .ib-toc-number { flex: 0 0 auto; white-space: nowrap; color: var(--ib-number); font-weight: 700; font-variant-numeric: tabular-nums; }
-.ib-chapter summary .ib-toc-number { color: #111111; }
+.ib-chapter summary .ib-toc-number { color: #111111; font-weight: 400; }
+#navigation .ib-chapter summary a[aria-current="page"] { font-weight: 400; }
 :root[data-theme="dark"] .ib-chapter summary .ib-toc-number { color: #f1f5f7; }
 .ib-section-link[aria-disabled="true"] { cursor: default; }
 .ib-toc-text { min-width: 0; }
