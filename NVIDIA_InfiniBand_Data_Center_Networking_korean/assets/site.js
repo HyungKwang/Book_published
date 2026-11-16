@@ -79,8 +79,7 @@
       element('small', {}, catalog.author + ' 지음'),
       element('h1', {}, catalog.title),
       element('p', {}, catalog.subtitle),
-      cover,
-      element('a', { href: '#contents', id: 'contents-link', class: 'ib-jump' }, '전체 목차 보기 ↓'));
+      cover);
     article.append(element('section', { class: 'ib-intro' }, description), element('h2', { id: 'contents' }, '전체 목차'));
     for (const part of catalog.parts) {
       const cards = element('div', { class: 'ib-chapter-grid' });
@@ -89,7 +88,7 @@
         card.append(element('small', {}, (index + 1) + '장'), element('strong', {}, chapter.title), element('small', {}, chapter.sections[0][1] + '쪽부터'));
         cards.append(card);
       });
-      const heading = element('h3', {}, element('span', {}, 'PART ' + part.number), element('a', { href: '#' + part.id }, part.title));
+      const heading = element('h3', {}, element('span', {}, part.number + '부'), element('a', { href: '#' + part.id }, part.title));
       article.append(element('section', { class: 'ib-catalog' }, heading, cards));
     }
     article.append(element('footer', { class: 'ib-footer' }, '© ' + catalog.author + ' · ' + catalog.title));

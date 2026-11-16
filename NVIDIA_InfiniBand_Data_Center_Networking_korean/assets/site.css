@@ -77,11 +77,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .ib-intro p { color: var(--ib-quiet); font-size: 14px; }
 .ib-intro img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .ib-cover-open { display: block; width: 100%; margin: 24px 0 12px; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: zoom-in; }
-.ib-jump { display: inline-block; margin-top: 10px; padding: 9px 16px; border-radius: 9px; background: var(--ib-accent); color: var(--ib-panel); text-decoration: none; font-size: 13px; }
 #contents { scroll-margin-top: 94px; font-size: 23px; }
 .ib-catalog { margin: 34px 0 42px; }
 .ib-catalog h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; font-size: 19px; }
-.ib-catalog h3 span { color: var(--ib-accent); font-size: 12px; letter-spacing: .04em; }
+.ib-catalog h3 span { font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; }
 .ib-catalog h3 a { color: inherit; text-decoration: none; }
 .ib-chapter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .ib-chapter-card { display: flex; flex-direction: column; gap: 7px; min-height: 112px; padding: 20px; border: 1px solid var(--ib-edge); border-radius: 12px; background: var(--ib-panel); color: var(--ib-text); text-decoration: none; }
