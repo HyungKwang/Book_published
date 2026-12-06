@@ -1,6 +1,6 @@
 # 엔비디아 인피니밴드 데이터 센터 네트워킹
 
-12월 15일 출판되는데요, 그전에『엔비디아 인피니밴드 데이터 센터 네트워킹』책 소개 및 목차를 공개 하려 합니다.
+12월 15일 출판되는데요, 그전에 책 소개 및 목차를 공개 하려 합니다.
 
 사이트: `https://hyungkwang.github.io/Book_published/NVIDIA_InfiniBand_Data_Center_Networking_korean/`
 
