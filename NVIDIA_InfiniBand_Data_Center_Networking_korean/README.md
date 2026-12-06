@@ -1,6 +1,8 @@
 # 엔비디아 인피니밴드 데이터 센터 네트워킹
 
-최형광의 책 소개 및 목차 사이트입니다.
+『엔비디아 인피니밴드 데이터 센터 네트워킹』책 소개 및 목차를 공개하는 사이트입니다.
+
+사이트: `https://hyungkwang.github.io/Book_published/NVIDIA_InfiniBand_Data_Center_Networking_korean/`
 
 ![엔비디아 인피니밴드 데이터 센터 네트워킹 — 뒷표지·책등·앞표지 전체](assets/book-cover-spread.webp)
 
@@ -14,9 +16,6 @@
 ## 미리 보기
 
 `index.html`을 브라우저에서 열면 됩니다. 별도 빌드나 설치가 필요하지 않습니다.
-
-현재 저장소 이름을 유지할 경우 Pages 경로:
-`https://hyungkwang.github.io/Book_published/NVIDIA_InfiniBand_Data_Center_Networking_korean/`
 
 ## 출처와 권리
 
