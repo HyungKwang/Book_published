@@ -5,10 +5,6 @@
   const destinations = new Map();
   const content = byId('main');
   const directory = byId('navigation');
-  const finder = byId('search-dialog');
-  const query = byId('search-input');
-  const results = byId('search-results');
-  let highlighted = 0;
   const contextBar = document.querySelector('.ib-context');
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--ib-context-height', contextBar.getBoundingClientRect().height + 'px');
@@ -185,77 +181,15 @@
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }
 
-  function applyTheme(value) {
-    document.documentElement.dataset.theme = value;
-    const dark = value === 'dark';
-    const button = byId('theme-btn');
-    button.setAttribute('aria-label', dark ? '밝은 테마로 전환' : '어두운 테마로 전환');
-    button.replaceChildren(element('i', { 'data-lucide': dark ? 'sun' : 'moon' }));
-    window.lucide.createIcons();
-  }
-  let savedTheme = 'light';
-  try { savedTheme = localStorage.getItem('ib-book-theme') || 'light'; } catch { /* Storage can be disabled by the browser. */ }
-  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
-  byId('theme-btn').onclick = () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    try { localStorage.setItem('ib-book-theme', next); } catch { /* Theme still applies for this visit. */ }
-  };
-
-  function populateSearch() {
-    const words = query.value.toLocaleLowerCase().match(/\S+/g) || [];
-    results.replaceChildren();
-    if (!words.length) { results.append(element('p', {}, '검색어를 입력해 주세요.')); return; }
-    const matches = Array.from(destinations).filter(([, entry]) => {
-      if (entry.kind === 'section') return false;
-      const text = (entry.part.title + ' ' + entry.title).toLocaleLowerCase();
-      return words.every(word => text.includes(word));
-    }).slice(0, 60);
-    highlighted = Math.min(Math.max(highlighted, 0), Math.max(matches.length - 1, 0));
-    matches.forEach(([id, entry], index) => {
-      const link = element('a', { href: '#' + id, class: 'ib-search-result', 'aria-selected': String(index === highlighted) },
-        element('small', {}, entry.part.number + '부' + (entry.chapterNumber ? ' · ' + entry.chapterNumber + '장' : '') + (entry.page ? ' · ' + entry.page + '쪽' : '')),
-        element('strong', {}, entry.title));
-      link.onclick = () => finder.close();
-      results.append(link);
-    });
-    if (!matches.length) results.append(element('p', {}, '일치하는 목차가 없습니다.'));
-  }
-  function beginSearch() {
-    toggleDirectory(false);
-    if (!finder.open) finder.showModal();
-    query.value = '';
-    highlighted = 0;
-    populateSearch();
-    query.focus();
-  }
-  document.querySelectorAll('[data-search]').forEach(button => { button.onclick = beginSearch; });
-  document.querySelector('[data-close-search]').onclick = () => finder.close();
-  query.oninput = () => { highlighted = 0; populateSearch(); };
-  query.onkeydown = event => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      results.querySelector('[aria-selected="true"]')?.click();
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      highlighted += event.key === 'ArrowDown' ? 1 : -1;
-      populateSearch();
-      results.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
-    }
-  };
   byId('menu-btn').onclick = () => toggleDirectory(byId('side').dataset.open !== 'true');
   byId('nav-shade').onclick = () => toggleDirectory(false);
   byId('side').onclick = event => { if (event.target.closest('a')) toggleDirectory(false); };
   byId('zoom-close').onclick = () => byId('image-dialog').close();
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') toggleDirectory(false);
-    const typing = event.target.closest('input, textarea, [contenteditable="true"]');
-    if (!typing && (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'))) {
-      event.preventDefault();
-      beginSearch();
-    }
   });
   window.addEventListener('hashchange', displayRoute);
   window.matchMedia('(max-width: 780px)').addEventListener('change', () => toggleDirectory(false));
   displayRoute();
 })();
+

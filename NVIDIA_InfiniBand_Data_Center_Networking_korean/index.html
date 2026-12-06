@@ -6,12 +6,11 @@
   <meta name="author" content="최형광">
   <meta name="description" content="엔비디아 인피니밴드 데이터 센터 네트워킹 — 책 소개와 전체 목차">
   <title>엔비디아 인피니밴드 데이터 센터 네트워킹</title>
-  <link href="assets/site.css?v=chapters-6-7-20261116" rel="stylesheet">
+  <link href="assets/site.css?v=menu-only-20261207" rel="stylesheet">
   <script defer src="assets/book-data.js"></script>
   <script defer src="assets/chapter-introductions.js"></script>
   <script defer src="assets/chapter-pages.js"></script>
-  <script defer src="assets/icons.js"></script>
-  <script defer src="assets/site.js?v=chapters-6-7-20261116"></script>
+  <script defer src="assets/site.js?v=menu-only-20261207"></script>
 </head>
 <body>
   <a class="ib-skip" href="#main">본문 바로가기</a>
@@ -24,21 +23,13 @@
     </aside>
     <section class="ib-reading-pane" aria-label="본문 영역">
       <nav class="ib-context" aria-label="현재 선택한 목차">
-        <button id="menu-btn" class="ib-mobile" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false"><i data-lucide="menu"></i></button>
+        <button id="menu-btn" class="ib-mobile" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false"><span class="ib-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></button>
         <span id="breadcrumb" class="ib-location" aria-live="polite">책 소개</span>
-        <button type="button" data-search aria-label="목차 검색"><i data-lucide="search"></i><span class="ib-button-label">목차 검색</span></button>
-        <button id="theme-btn" type="button" aria-label="어두운 테마로 전환"><i data-lucide="moon"></i></button>
       </nav>
       <main id="main" tabindex="-1"></main>
     </section>
   </div>
   <button id="nav-shade" class="ib-backdrop" type="button" aria-label="목차 닫기" hidden></button>
-  <dialog id="search-dialog" class="ib-search" aria-labelledby="search-title">
-    <div class="ib-dialog-heading"><h2 id="search-title">목차 검색</h2><button type="button" data-close-search aria-label="검색 닫기">닫기</button></div>
-    <label for="search-input">검색할 단어</label>
-    <input id="search-input" type="search" autocomplete="off" placeholder="UFM, RDMA, 블랙웰…">
-    <div id="search-results" aria-live="polite"></div>
-  </dialog>
   <dialog id="image-dialog" class="ib-zoom" aria-label="원본 이미지 확대">
     <button id="zoom-close" type="button">확대 보기 닫기</button>
     <img id="zoom-image" alt="">
@@ -46,3 +37,4 @@
   <noscript><p>목차를 표시하려면 브라우저에서 JavaScript를 활성화해 주세요.</p></noscript>
 </body>
 </html>
+
