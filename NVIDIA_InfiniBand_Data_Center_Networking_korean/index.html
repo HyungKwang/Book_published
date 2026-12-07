@@ -606,7 +606,7 @@ window.CHAPTER_PAGES = {
   }
 
   for (const part of catalog.parts) {
-    const group = element('details', { class: 'ib-part-group', id: 'fold-' + part.id, open: '' });
+    const group = element('details', { class: 'ib-part-group', id: 'fold-' + part.id });
     destinations.set(part.id, { kind: 'part', part, title: part.number + '부 · ' + part.title });
     group.append(element('summary', { class: 'ib-part-summary' }, numberedLink(part.id, part.number + '부', part.title, 'ib-part-link')));
     part.chapters.forEach((chapter, index) => {
