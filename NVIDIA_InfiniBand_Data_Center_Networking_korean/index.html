@@ -47,6 +47,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .ib-bookname { display: block; padding: 0 8px; font-size: 18px; font-weight: 700; line-height: 1.7; color: #111111; text-decoration: none; }
 .ib-directory-label { margin: 25px 8px 10px; color: var(--ib-quiet); font-size: 10px; letter-spacing: .16em; }
 .ib-part-group { margin-bottom: 22px; }
+.ib-part-summary { display: flex; align-items: flex-start; gap: 5px; list-style: none; border-radius: 8px; }
+.ib-part-summary::-webkit-details-marker { display: none; }
+.ib-part-summary > .ib-part-link { flex: 1; min-width: 0; }
+.ib-part-summary::after { content: '+'; padding: 10px 4px; color: var(--ib-quiet); cursor: pointer; }
+.ib-part-group[open] > .ib-part-summary::after { content: '−'; }
+.ib-part-summary:hover { background: var(--ib-tint); }
 .ib-part-link { display: flex; gap: 8px; align-items: baseline; padding: 9px; border-radius: 8px; color: var(--ib-number); font-size: 16px; font-weight: 700; line-height: 1.45; text-decoration: none; }
 .ib-chapter { margin-top: 3px; }
 .ib-chapter summary { display: flex; align-items: flex-start; gap: 5px; list-style: none; border-radius: 8px; padding: 6px 7px; }
@@ -217,8 +223,8 @@ window.BOOK_DATA = {
           ['IB Credit Loop 그 원리를 알아봅니다', 202],
           ['ibsim을 사용하여 Credit Loop 재현 & 검증', 208]
         ] },
-        { title: 'IB QOS', sections: [
-          ['IB QOS Overview', 220],
+        { title: 'IB QoS', sections: [
+          ['IB QoS Overview', 220],
           ['SL(Service level)', 221],
           ['VL(Virtual Lane)', 225]
         ] },
@@ -259,12 +265,12 @@ window.BOOK_DATA = {
           ['RDMA Perftest 속도 저하 발생~!! 무엇을 확인해야 되나요?', 409],
           ['RDMA Perftest 측정값에 대한 오해', 415]
         ] },
-        { title: 'GPU Direct RDMA Performance Test', sections: [
-          ['GPU Direct 기술 변화', 418],
-          ['GPU Direct RDMA 기술의 진화', 420],
-          ['GDR(GPU Direct RDMA) Perftest는 왜 필요한가요?', 421],
+        { title: 'GPUDirect RDMA Performance Test', sections: [
+          ['GPUDirect 기술 변화', 418],
+          ['GPUDirect RDMA 기술의 진화', 420],
+          ['GDR(GPUDirect RDMA) Perftest는 왜 필요한가요?', 421],
           ['니클(‘NCCL’) 이야기', 423],
-          ['GDR(GPU Direct RDMA) Perftest를 해 보겠습니다', 433]
+          ['GDR(GPUDirect RDMA) Perftest를 해 보겠습니다', 433]
         ] },
         { title: 'OpenMPI', sections: [
           ['흔하고 흔한 프로세스(Process)에 대한 이야기', 442],
@@ -600,9 +606,9 @@ window.CHAPTER_PAGES = {
   }
 
   for (const part of catalog.parts) {
-    const group = element('section', { class: 'ib-part-group' });
+    const group = element('details', { class: 'ib-part-group', id: 'fold-' + part.id, open: '' });
     destinations.set(part.id, { kind: 'part', part, title: part.number + '부 · ' + part.title });
-    group.append(numberedLink(part.id, part.number + '부', part.title, 'ib-part-link'));
+    group.append(element('summary', { class: 'ib-part-summary' }, numberedLink(part.id, part.number + '부', part.title, 'ib-part-link')));
     part.chapters.forEach((chapter, index) => {
       const id = chapterId(part, index);
       const fold = element('details', { class: 'ib-chapter', id: 'fold-' + id });
@@ -755,6 +761,7 @@ window.CHAPTER_PAGES = {
       byId('breadcrumb').title = '책 소개 · 전체 목차';
       document.title = catalog.title;
     } else {
+      byId('fold-' + destination.part.id).open = true;
       const selectedTitle = destination.kind === 'section'
         ? destination.part.number + '부 / ' + destination.chapterNumber + '장 / ' + sectionLabel(destination)
         : destination.kind === 'chapter'
